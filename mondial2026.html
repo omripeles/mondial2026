@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>טופס הימורים — מונדיאל 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0a1730; --navy2:#0e2143; --ink:#f4f1e8; --muted:#9fb0c9;
+    --gold:#e3c05a; --gold2:#caa53f; --green:#3ea66b; --red:#d7615c;
+    --line:rgba(227,192,90,.18); --card:#102544;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(1200px 600px at 100% -5%, rgba(62,166,107,.10), transparent 60%),
+      radial-gradient(1000px 500px at 0% 0%, rgba(227,192,90,.10), transparent 55%),
+      var(--navy);
+    color:var(--ink); font-family:'Heebo',sans-serif; line-height:1.7;
+    font-weight:300; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  header{position:relative;padding:64px 20px 44px;text-align:center;overflow:hidden;border-bottom:1px solid var(--line)}
+  header::before{content:"";position:absolute;inset:0;
+    background-image:repeating-linear-gradient(90deg,transparent,transparent 38px,rgba(255,255,255,.018) 38px,rgba(255,255,255,.018) 39px);
+    pointer-events:none}
+  .kicker{font-family:'Oswald',sans-serif;letter-spacing:.42em;color:var(--gold);
+    font-size:.78rem;font-weight:500;margin-bottom:16px;text-transform:uppercase}
+  header h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;line-height:1.05;
+    font-size:clamp(2.2rem,6vw,4rem);letter-spacing:-.01em}
+  header h1 .hl{color:var(--gold)}
+  header p.sub{max-width:680px;margin:18px auto 0;color:var(--muted);font-size:1.0rem}
+  .meta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:6px 15px;font-size:.78rem;
+    color:var(--muted);background:rgba(255,255,255,.02)}
+  .pill b{color:var(--ink);font-weight:700}
+
+  nav.toc{position:sticky;top:0;z-index:30;background:rgba(8,18,38,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 0}
+  nav.toc ul{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;list-style:none}
+  nav.toc a{font-family:'Oswald',sans-serif;font-size:.8rem;letter-spacing:.06em;color:var(--muted);
+    text-decoration:none;padding:6px 12px;border-radius:7px;transition:.2s;cursor:pointer}
+  nav.toc a:hover{color:var(--navy);background:var(--gold)}
+
+  /* save indicator */
+  #saver{position:fixed;bottom:18px;left:18px;z-index:60;font-family:'Oswald',sans-serif;
+    font-size:.8rem;letter-spacing:.04em;padding:8px 16px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(8,18,38,.95);color:var(--muted);
+    box-shadow:0 8px 24px rgba(0,0,0,.4);transition:.25s}
+  #saver.ok{color:#7fd6a3;border-color:rgba(62,166,107,.5)}
+  #saver.work{color:var(--gold);border-color:rgba(227,192,90,.5)}
+  #saver.err{color:#e89b97;border-color:rgba(215,97,92,.5)}
+
+  section{padding:48px 0 10px}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:8px}
+  .sec-num{font-family:'Oswald',sans-serif;font-size:2.2rem;color:var(--gold);font-weight:700;opacity:.55;line-height:1}
+  .sec-head h2{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(1.5rem,4vw,2.1rem)}
+  .sec-intro{color:var(--muted);max-width:780px;margin:6px 0 22px;font-size:.95rem}
+
+  .howto{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0;
+    background:linear-gradient(180deg,rgba(16,37,68,.7),rgba(10,23,48,.7))}
+  .howto ol{margin:6px 22px 0;color:var(--muted);font-size:.92rem}
+  .howto li{margin:4px 0}
+  .howto b{color:var(--ink)}
+  .btn{font-family:'Oswald',sans-serif;letter-spacing:.05em;cursor:pointer;border-radius:9px;
+    padding:9px 16px;font-size:.85rem;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);transition:.2s}
+  .btn:hover{border-color:var(--gold);color:var(--gold)}
+  .btn.danger:hover{border-color:var(--red);color:#e89b97}
+
+  /* GROUP CARD */
+  .group{margin:22px 0 8px;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(16,37,68,.7),rgba(10,23,48,.7))}
+  .group-h{display:flex;align-items:center;gap:14px;padding:13px 18px;background:rgba(227,192,90,.07);
+    border-bottom:1px solid var(--line)}
+  .group-h .badge{font-family:'Oswald',sans-serif;font-weight:700;background:var(--gold);color:var(--navy);
+    width:36px;height:36px;display:grid;place-items:center;border-radius:9px;font-size:1.15rem}
+  .group-h h3{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:1.1rem}
+  .group-h .teams{color:var(--muted);font-size:.8rem;margin-top:2px}
+  .group-body{padding:10px 14px 16px}
+
+  .gmatch{display:grid;grid-template-columns:1fr 48px 14px 48px 1fr;align-items:center;gap:8px;
+    padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.05)}
+  .gmatch:last-of-type{border-bottom:none}
+  .gmatch .tn{font-size:.92rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gmatch .tn.r{text-align:left}
+  .gmatch .tn.l{text-align:right}
+  .gmatch .fl{margin-inline:5px}
+  .gmatch .vs{text-align:center;color:var(--muted);font-family:'Oswald'}
+
+  input.sc{width:48px;height:36px;text-align:center;font-family:'Oswald',sans-serif;font-weight:700;
+    font-size:1.05rem;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+  input.sc:focus{outline:none;border-color:var(--gold);background:rgba(227,192,90,.08)}
+  input.sc::-webkit-outer-spin-button,input.sc::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input.sc{-moz-appearance:textfield}
+  input.sc.small{width:40px;height:30px;font-size:.9rem}
+
+  /* standings */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0 6px;
+    background:linear-gradient(180deg,var(--card),var(--navy2))}
+  table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:430px}
+  th{font-family:'Oswald',sans-serif;font-weight:500;letter-spacing:.03em;text-align:center;
+    background:rgba(227,192,90,.10);color:var(--gold);padding:9px 8px;font-size:.74rem;white-space:nowrap;
+    border-bottom:1px solid var(--line)}
+  th.tl{text-align:right}
+  td{padding:8px;border-bottom:1px solid rgba(255,255,255,.05);text-align:center;white-space:nowrap}
+  td.tl{text-align:right;font-weight:500}
+  tr:last-child td{border-bottom:none}
+  .rk{font-family:'Oswald',sans-serif;color:var(--muted);font-weight:700}
+  .pos1 td:first-child{box-shadow:inset 3px 0 0 var(--green)}
+  .pos2 td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+  .pos3 td:first-child{box-shadow:inset 3px 0 0 var(--muted)}
+  .pts{font-family:'Oswald';font-weight:700;color:var(--ink)}
+  .badgew{display:inline-block;font-family:'Oswald';font-size:.68rem;letter-spacing:.04em;padding:2px 8px;border-radius:999px;margin-inline-start:6px}
+  .bw-adv{background:rgba(62,166,107,.18);color:#7fd6a3}
+  .bw-third{background:rgba(227,192,90,.16);color:var(--gold)}
+  .empty-note{color:var(--muted);font-size:.82rem;font-style:italic;padding:8px 4px}
+
+  /* thirds tracker */
+  .third-note{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+
+  /* KNOCKOUT */
+  .ko-round{margin:26px 0 6px}
+  .ko-round h3{font-family:'Oswald',sans-serif;letter-spacing:.1em;color:var(--gold);
+    font-size:1rem;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .ko-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .ko-match{border:1px solid var(--line);border-radius:13px;padding:12px 14px;
+    background:linear-gradient(180deg,rgba(16,37,68,.7),rgba(10,23,48,.7))}
+  .ko-mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .ko-no{font-family:'Oswald',sans-serif;font-weight:700;color:var(--gold);font-size:.82rem;letter-spacing:.05em}
+  .ko-slot{color:var(--muted);font-size:.74rem}
+  .ko-side{display:grid;grid-template-columns:1fr 48px;align-items:center;gap:8px;
+    padding:6px 8px;border-radius:8px;margin:3px 0}
+  .ko-side .kt{font-size:.95rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ko-side .kt.ph{color:var(--muted);font-weight:300;font-style:italic}
+  .ko-side .fl{margin-inline-end:6px}
+  .ko-side.kowin{background:rgba(227,192,90,.12)}
+  .ko-side.kowin .kt{color:var(--gold);font-weight:700}
+  .ko-pens{align-items:center;gap:6px;color:var(--muted);font-family:'Oswald';font-size:.78rem;
+    padding:4px 8px;margin-top:2px;justify-content:flex-end}
+
+  /* champion */
+  .champ{margin:26px 0 6px;padding:28px;text-align:center;border:1px solid var(--gold);border-radius:18px;
+    background:radial-gradient(600px 300px at 50% 0%,rgba(227,192,90,.15),transparent),var(--navy2)}
+  .champ .lbl{font-family:'Oswald',sans-serif;letter-spacing:.4em;color:var(--gold);font-size:.8rem}
+  .champ .name{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(2rem,6vw,3.2rem);margin:8px 0}
+  .champ .trophy{font-size:2.4rem}
+  .champ.empty{border-color:var(--line)}
+  .champ.empty .name{color:var(--muted);font-size:1.4rem;font-weight:500;font-family:'Heebo'}
+  .podium{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .podium .p{border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:.86rem;color:var(--muted)}
+  .podium .p b{color:var(--ink);font-weight:700;font-family:'Heebo'}
+
+  /* summary inputs */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0}
+  .scard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+  .scard .t{font-family:'Oswald',sans-serif;color:var(--gold);font-size:.76rem;letter-spacing:.06em;margin-bottom:8px}
+  input.txt{width:100%;height:40px;padding:0 12px;background:rgba(255,255,255,.04);
+    border:1px solid var(--line);border-radius:9px;color:var(--ink);font-family:'Heebo';font-size:.95rem}
+  input.txt:focus{outline:none;border-color:var(--gold);background:rgba(227,192,90,.07)}
+  input.txt:read-only{color:var(--gold);font-weight:700;background:rgba(227,192,90,.06)}
+  .scard .auto{font-size:.72rem;color:var(--muted);margin-top:6px}
+
+  footer{text-align:center;color:var(--muted);font-size:.82rem;padding:40px 20px 60px;border-top:1px solid var(--line);margin-top:30px}
+</style>
+</head>
+<body>
+<div id="saver">טוען…</div>
+
+<header>
+  <div class="kicker">FIFA World Cup 2026 · USA · Canada · Mexico</div>
+  <h1>טופס ההימורים <span class="hl">שלי</span></h1>
+  <p class="sub">מלא תוצאות מדויקות לכל משחקי הבתים — הטבלאות, השלישיות העולות ועץ הנוקאאוט הרשמי ייבנו אוטומטית מההימורים שלך. כל שינוי נשמר מיד.</p>
+  <div class="meta">
+    <span class="pill">⚽ <b>48</b> נבחרות</span>
+    <span class="pill">🗓️ <b>11.6–19.7.2026</b></span>
+    <span class="pill">🏟️ הגמר ב-MetLife</span>
+    <span class="pill">💾 שמירה אוטומטית</span>
+  </div>
+</header>
+
+<nav class="toc"><ul>
+  <li><a onclick="scrollToId('howto')">הוראות</a></li>
+  <li><a onclick="scrollToId('groups')">שלב הבתים</a></li>
+  <li><a onclick="scrollToId('thirds')">טבלת שלישיות</a></li>
+  <li><a onclick="scrollToId('ko')">נוקאאוט</a></li>
+  <li><a onclick="scrollToId('summary')">סיכום הטורניר</a></li>
+</ul></nav>
+
+<div class="wrap">
+
+  <section id="howto" style="padding-top:34px">
+    <div class="howto">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div style="font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:1.15rem">איך זה עובד</div>
+        <button class="btn danger" onclick="resetAll()">🗑️ נקה הכל</button>
+      </div>
+      <ol>
+        <li>הזן תוצאה לכל אחד מ-6 המשחקים בכל בית. <b>הטבלה מתעדכנת בזמן אמת</b> (נק׳ → הפרש → שערים → עימות ישיר).</li>
+        <li>שתי הראשונות בכל בית עולות, ו-<b>8 השלישיות הטובות</b> (מבין 12) משלימות ל-32 הנבחרות.</li>
+        <li>כשתשלים את כל הבתים, <b>עץ הנוקאאוט הרשמי</b> (משחקים 73–104) ייבנה אוטומטית, כולל שיבוץ השלישיות לפי אשכולות FIFA.</li>
+        <li>הזן תוצאות נוקאאוט. בתיקו — מופיעים שדות <b>פנדלים</b>. המנצחת מתקדמת לבד לשלב הבא.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="groups">
+    <div class="sec-head"><span class="sec-num">א׳</span><h2>שלב הבתים — ההימורים שלך</h2></div>
+    <p class="sec-intro">מלא תוצאות מדויקות. דירוג העולות נקבע אוטומטית.</p>
+    <div id="groups-host"></div>
+  </section>
+
+  <section id="thirds">
+    <div class="sec-head"><span class="sec-num">ב׳</span><h2>דירוג השלישיות — 8 העולות</h2></div>
+    <p class="sec-intro">השוואת כל 12 הקבוצות שסיימו שלישיות. 8 הטובות עולות לשלב 1/16.</p>
+    <div id="thirds-host"></div>
+  </section>
+
+  <section id="ko">
+    <div class="sec-head"><span class="sec-num">ג׳</span><h2>שלב הנוקאאוט — נבנה מההימורים שלך</h2></div>
+    <p class="sec-intro">המבנה הרשמי: מנצחת בית מול שלישית, סגנית מול סגנית, ללא מפגש בין קבוצות מאותו בית לפני רבע הגמר.</p>
+    <div id="ko-host"></div>
+    <div id="champ-host"></div>
+  </section>
+
+  <section id="summary">
+    <div class="sec-head"><span class="sec-num">ד׳</span><h2>סיכום הטורניר — ניחושים אישיים</h2></div>
+    <p class="sec-intro">האלופה, הסגנית והמדורגות נגזרות אוטומטית מהעץ שלך. שאר הקטגוריות — לבחירתך.</p>
+    <div class="grid" id="summary-host"></div>
+  </section>
+
+</div>
+
+<footer>טופס הימורים אישי למונדיאל 2026 · כל ההימורים נשמרים אוטומטית במכשירך · בהצלחה! ⚽</footer>
+
+<script>
+/* ===================== DATA ===================== */
+const RAW = {
+ A:[['MEX','מקסיקו','🇲🇽'],['KOR','דרום קוריאה','🇰🇷'],['RSA','דרום אפריקה','🇿🇦'],['CZE','צ׳כיה','🇨🇿']],
+ B:[['CAN','קנדה','🇨🇦'],['SUI','שווייץ','🇨🇭'],['QAT','קטאר','🇶🇦'],['BIH','בוסניה','🇧🇦']],
+ C:[['BRA','ברזיל','🇧🇷'],['MAR','מרוקו','🇲🇦'],['SCO','סקוטלנד','🏴󠁧󠁢󠁳󠁣󠁴󠁿'],['HAI','האיטי','🇭🇹']],
+ D:[['USA','ארה״ב','🇺🇸'],['PAR','פרגוואי','🇵🇾'],['AUS','אוסטרליה','🇦🇺'],['TUR','טורקיה','🇹🇷']],
+ E:[['GER','גרמניה','🇩🇪'],['ECU','אקוודור','🇪🇨'],['CIV','חוף השנהב','🇨🇮'],['CUW','קוראסאו','🇨🇼']],
+ F:[['NED','הולנד','🇳🇱'],['JPN','יפן','🇯🇵'],['TUN','תוניסיה','🇹🇳'],['SWE','שוודיה','🇸🇪']],
+ G:[['BEL','בלגיה','🇧🇪'],['IRN','איראן','🇮🇷'],['EGY','מצרים','🇪🇬'],['NZL','ניו זילנד','🇳🇿']],
+ H:[['ESP','ספרד','🇪🇸'],['URU','אורוגוואי','🇺🇾'],['KSA','ערב הסעודית','🇸🇦'],['CPV','כף ורדה','🇨🇻']],
+ I:[['FRA','צרפת','🇫🇷'],['SEN','סנגל','🇸🇳'],['NOR','נורווגיה','🇳🇴'],['IRQ','עיראק','🇮🇶']],
+ J:[['ARG','ארגנטינה','🇦🇷'],['AUT','אוסטריה','🇦🇹'],['ALG','אלג׳יריה','🇩🇿'],['JOR','ירדן','🇯🇴']],
+ K:[['POR','פורטוגל','🇵🇹'],['COL','קולומביה','🇨🇴'],['UZB','אוזבקיסטן','🇺🇿'],['COD','קונגו','🇨🇩']],
+ L:[['ENG','אנגליה','🏴󠁧󠁢󠁥󠁮󠁧󠁿'],['CRO','קרואטיה','🇭🇷'],['PAN','פנמה','🇵🇦'],['GHA','גאנה','🇬🇭']]
+};
+const GROUPS={};
+Object.keys(RAW).forEach(g=>GROUPS[g]=RAW[g].map(t=>({id:t[0],name:t[1],flag:t[2]})));
+const GLETTERS=Object.keys(GROUPS);
+const RR=[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]]; // round-robin pairings (indices)
+
+const KO=[
+ {m:73,r:'R32',a:{type:'pos',rank:2,grp:'A'},b:{type:'pos',rank:2,grp:'B'}},
+ {m:74,r:'R32',a:{type:'pos',rank:1,grp:'E'},b:{type:'third',m:74,cluster:['A','B','C','D','F']}},
+ {m:75,r:'R32',a:{type:'pos',rank:1,grp:'F'},b:{type:'pos',rank:2,grp:'C'}},
+ {m:76,r:'R32',a:{type:'pos',rank:1,grp:'C'},b:{type:'pos',rank:2,grp:'F'}},
+ {m:77,r:'R32',a:{type:'pos',rank:1,grp:'I'},b:{type:'third',m:77,cluster:['C','D','F','G','H']}},
+ {m:78,r:'R32',a:{type:'pos',rank:2,grp:'E'},b:{type:'pos',rank:2,grp:'I'}},
+ {m:79,r:'R32',a:{type:'pos',rank:1,grp:'A'},b:{type:'third',m:79,cluster:['C','E','F','H','I']}},
+ {m:80,r:'R32',a:{type:'pos',rank:1,grp:'L'},b:{type:'third',m:80,cluster:['E','H','I','J','K']}},
+ {m:81,r:'R32',a:{type:'pos',rank:1,grp:'D'},b:{type:'third',m:81,cluster:['B','E','F','I','J']}},
+ {m:82,r:'R32',a:{type:'pos',rank:1,grp:'G'},b:{type:'third',m:82,cluster:['A','E','H','I','J']}},
+ {m:83,r:'R32',a:{type:'pos',rank:2,grp:'K'},b:{type:'pos',rank:2,grp:'L'}},
+ {m:84,r:'R32',a:{type:'pos',rank:1,grp:'H'},b:{type:'pos',rank:2,grp:'J'}},
+ {m:85,r:'R32',a:{type:'pos',rank:1,grp:'B'},b:{type:'third',m:85,cluster:['E','F','G','I','J']}},
+ {m:86,r:'R32',a:{type:'pos',rank:1,grp:'J'},b:{type:'pos',rank:2,grp:'H'}},
+ {m:87,r:'R32',a:{type:'pos',rank:1,grp:'K'},b:{type:'third',m:87,cluster:['D','E','I','J','L']}},
+ {m:88,r:'R32',a:{type:'pos',rank:2,grp:'D'},b:{type:'pos',rank:2,grp:'G'}},
+ {m:89,r:'R16',a:{type:'win',m:74},b:{type:'win',m:77}},
+ {m:90,r:'R16',a:{type:'win',m:73},b:{type:'win',m:75}},
+ {m:91,r:'R16',a:{type:'win',m:76},b:{type:'win',m:78}},
+ {m:92,r:'R16',a:{type:'win',m:79},b:{type:'win',m:80}},
+ {m:93,r:'R16',a:{type:'win',m:83},b:{type:'win',m:84}},
+ {m:94,r:'R16',a:{type:'win',m:81},b:{type:'win',m:82}},
+ {m:95,r:'R16',a:{type:'win',m:86},b:{type:'win',m:88}},
+ {m:96,r:'R16',a:{type:'win',m:85},b:{type:'win',m:87}},
+ {m:97,r:'QF',a:{type:'win',m:89},b:{type:'win',m:90}},
+ {m:98,r:'QF',a:{type:'win',m:93},b:{type:'win',m:94}},
+ {m:99,r:'QF',a:{type:'win',m:91},b:{type:'win',m:92}},
+ {m:100,r:'QF',a:{type:'win',m:95},b:{type:'win',m:96}},
+ {m:101,r:'SF',a:{type:'win',m:97},b:{type:'win',m:98}},
+ {m:102,r:'SF',a:{type:'win',m:99},b:{type:'win',m:100}},
+ {m:103,r:'TP',a:{type:'lose',m:101},b:{type:'lose',m:102}},
+ {m:104,r:'F',a:{type:'win',m:101},b:{type:'win',m:102}}
+];
+const KOMAP={}; KO.forEach(x=>KOMAP[x.m]=x);
+const ROUND_LABEL={R32:'שלב 1/16 הגמר',R16:'שמינית הגמר',QF:'רבע גמר',SF:'חצי גמר',TP:'המשחק על המקום השלישי',F:'הגמר 🏆'};
+const THIRD_SLOTS=[
+ {m:74,c:['A','B','C','D','F']},{m:77,c:['C','D','F','G','H']},{m:79,c:['C','E','F','H','I']},
+ {m:80,c:['E','H','I','J','K']},{m:81,c:['B','E','F','I','J']},{m:82,c:['A','E','H','I','J']},
+ {m:85,c:['E','F','G','I','J']},{m:87,c:['D','E','I','J','L']}
+];
+const SUMKEYS=[
+ ['surprise','הפתעת הטורניר'],['disappoint','אכזבת הטורניר'],
+ ['scorer','מלך השערים'],['player','שחקן מצטיין (כדור הזהב)'],
+ ['gk','שוער מצטיין (כפפת הזהב)'],['attack','הקבוצה הקולעת ביותר'],
+ ['defense','ההגנה הטובה ביותר (רבע ומעלה)']
+];
+
+/* ===================== STATE ===================== */
+const STORE_KEY='wc2026_predictions';
+let state={g:{},k:{},s:{}};
+
+/* ===================== COMPUTE ===================== */
+function computeGroup(g){
+  const teams=GROUPS[g];
+  const st=teams.map(t=>({id:t.id,name:t.name,flag:t.flag,grp:g,P:0,W:0,D:0,L:0,GF:0,GA:0,GD:0,Pts:0}));
+  let complete=true; const results=[];
+  RR.forEach((pr,i)=>{
+    const sc=state.g[g+'_'+i]||{};
+    const hv=sc.h, av=sc.a;
+    if(hv===''||av===''||hv==null||av==null){complete=false;return;}
+    const hg=parseInt(hv,10), ag=parseInt(av,10);
+    if(isNaN(hg)||isNaN(ag)){complete=false;return;}
+    const H=st[pr[0]], A=st[pr[1]];
+    H.GF+=hg;H.GA+=ag;A.GF+=ag;A.GA+=hg;H.P++;A.P++;
+    if(hg>ag){H.W++;A.L++;H.Pts+=3;}
+    else if(ag>hg){A.W++;H.L++;A.Pts+=3;}
+    else{H.D++;A.D++;H.Pts++;A.Pts++;}
+    results.push({a:teams[pr[0]].id,b:teams[pr[1]].id,ag:hg,bg:ag});
+  });
+  st.forEach(x=>x.GD=x.GF-x.GA);
+  const sorted=rankTeams(st,results);
+  return {table:sorted, complete, byRank:{1:sorted[0],2:sorted[1],3:sorted[2],4:sorted[3]}};
+}
+function rankTeams(st,results){
+  const arr=st.slice().sort((a,b)=> b.Pts-a.Pts||b.GD-a.GD||b.GF-a.GF);
+  const out=[]; let i=0;
+  while(i<arr.length){
+    let j=i+1;
+    while(j<arr.length && arr[j].Pts===arr[i].Pts && arr[j].GD===arr[i].GD && arr[j].GF===arr[i].GF) j++;
+    const block=arr.slice(i,j);
+    if(block.length>1) tieH2H(block,results);
+    out.push.apply(out,block); i=j;
+  }
+  return out;
+}
+function tieH2H(block,results){
+  const ids=block.map(t=>t.id);
+  const mini={}; ids.forEach(id=>mini[id]={Pts:0,GD:0,GF:0});
+  results.forEach(r=>{
+    if(ids.indexOf(r.a)>-1 && ids.indexOf(r.b)>-1){
+      mini[r.a].GF+=r.ag; mini[r.a].GD+=r.ag-r.bg;
+      mini[r.b].GF+=r.bg; mini[r.b].GD+=r.bg-r.ag;
+      if(r.ag>r.bg) mini[r.a].Pts+=3; else if(r.bg>r.ag) mini[r.b].Pts+=3; else {mini[r.a].Pts++;mini[r.b].Pts++;}
+    }
+  });
+  block.sort((a,b)=> mini[b.id].Pts-mini[a.id].Pts || mini[b.id].GD-mini[a.id].GD || mini[b.id].GF-mini[a.id].GF || a.name.localeCompare(b.name,'he'));
+}
+function assignThirds(qualGroups){
+  const used={}, result={};
+  function bt(i){
+    if(i===THIRD_SLOTS.length) return true;
+    const s=THIRD_SLOTS[i];
+    for(const g of qualGroups){
+      if(!used[g] && s.c.indexOf(g)>-1){
+        used[g]=true; result[s.m]=g;
+        if(bt(i+1)) return true;
+        used[g]=false; delete result[s.m];
+      }
+    }
+    return false;
+  }
+  return bt(0)?result:null;
+}
+
+/* ===================== BUILD STATIC DOM ===================== */
+function buildDOM(){
+  // groups
+  let gh='';
+  GLETTERS.forEach(g=>{
+    const teams=GROUPS[g];
+    let rows='';
+    RR.forEach((pr,i)=>{
+      const A=teams[pr[0]], B=teams[pr[1]];
+      rows+=`<div class="gmatch">
+        <div class="tn r">${A.name}<span class="fl">${A.flag}</span></div>
+        <input class="sc" inputmode="numeric" data-kind="g" data-key="${g}_${i}" data-fld="h" min="0" max="99">
+        <div class="vs">:</div>
+        <input class="sc" inputmode="numeric" data-kind="g" data-key="${g}_${i}" data-fld="a" min="0" max="99">
+        <div class="tn l"><span class="fl">${B.flag}</span>${B.name}</div>
+      </div>`;
+    });
+    gh+=`<div class="group">
+      <div class="group-h"><div class="badge">${g}</div>
+        <div><h3>בית ${g}</h3><div class="teams">${teams.map(t=>t.flag+' '+t.name).join(' · ')}</div></div>
+      </div>
+      <div class="group-body">${rows}<div id="st_${g}"></div></div>
+    </div>`;
+  });
+  document.getElementById('groups-host').innerHTML=gh;
+
+  // thirds
+  document.getElementById('thirds-host').innerHTML='<div id="thirds-inner"></div>';
+
+  // knockout
+  const rounds=['R32','R16','QF','SF','TP','F'];
+  let kh='';
+  rounds.forEach(rd=>{
+    const ms=KO.filter(x=>x.r===rd);
+    let cards='';
+    ms.forEach(x=>{
+      cards+=`<div class="ko-match" id="kom_${x.m}">
+        <div class="ko-mh"><span class="ko-no">משחק ${x.m}</span><span class="ko-slot">${structLabel(x.a)} · ${structLabel(x.b)}</span></div>
+        <div class="ko-side" id="korow_${x.m}_a"><span class="kt ph" id="kteam_${x.m}_a">—</span>
+          <input class="sc" inputmode="numeric" data-kind="k" data-m="${x.m}" data-fld="h" min="0" max="99"></div>
+        <div class="ko-side" id="korow_${x.m}_b"><span class="kt ph" id="kteam_${x.m}_b">—</span>
+          <input class="sc" inputmode="numeric" data-kind="k" data-m="${x.m}" data-fld="a" min="0" max="99"></div>
+        <div class="ko-pens" id="kpens_${x.m}" style="display:none">פנדלים
+          <input class="sc small" inputmode="numeric" data-kind="k" data-m="${x.m}" data-fld="ph" min="0" max="30"> :
+          <input class="sc small" inputmode="numeric" data-kind="k" data-m="${x.m}" data-fld="pa" min="0" max="30"></div>
+      </div>`;
+    });
+    kh+=`<div class="ko-round"><h3>${ROUND_LABEL[rd]}</h3><div class="ko-grid">${cards}</div></div>`;
+  });
+  document.getElementById('ko-host').innerHTML=kh;
+  document.getElementById('champ-host').innerHTML='<div id="champ-inner"></div>';
+
+  // summary
+  let sh='';
+  sh+=summaryCard('_champ','🏆 אלופה',true);
+  sh+=summaryCard('_runner','🥈 סגנית',true);
+  sh+=summaryCard('_third','🥉 מקום שלישי',true);
+  SUMKEYS.forEach(k=> sh+=summaryCard(k[0],k[1],false));
+  document.getElementById('summary-host').innerHTML=sh;
+
+  // wire inputs
+  document.querySelectorAll('input.sc, input.txt').forEach(inp=>{
+    inp.addEventListener('input', onInput);
+  });
+}
+function summaryCard(key,label,readonly){
+  return `<div class="scard"><div class="t">${label}</div>
+    <input class="txt" data-kind="s" data-key="${key}" id="sum_${key}" ${readonly?'readonly':'placeholder="הזן ניחוש…"'}>
+    ${readonly?'<div class="auto">נגזר אוטומטית מהעץ שלך</div>':''}</div>`;
+}
+function structLabel(side){
+  if(side.type==='pos') return (side.rank===1?'מנצחת ':'סגנית ')+side.grp;
+  if(side.type==='third') return 'שלישית';
+  if(side.type==='win') return 'מנצחת מ׳'+side.m;
+  if(side.type==='lose') return 'מפסידה מ׳'+side.m;
+  return '';
+}
+
+/* ===================== RECOMPUTE / RENDER ===================== */
+function recompute(){
+  const GT={}; GLETTERS.forEach(g=>GT[g]=computeGroup(g));
+  const allComplete=GLETTERS.every(g=>GT[g].complete);
+  const rankedThirds=GLETTERS.filter(g=>GT[g].complete).map(g=>{const t=GT[g].byRank[3]; return {...t,g};})
+      .sort((a,b)=> b.Pts-a.Pts||b.GD-a.GD||b.GF-a.GF||a.name.localeCompare(b.name,'he'));
+  const qualGroups = allComplete ? rankedThirds.slice(0,8).map(x=>x.g) : [];
+  const qualSet=new Set(qualGroups);
+  const assignment = allComplete ? assignThirds(qualGroups) : null;
+
+  // standings
+  GLETTERS.forEach(g=>renderStandings(g,GT[g],qualSet,allComplete));
+  // thirds tracker
+  renderThirds(rankedThirds,qualSet,allComplete);
+
+  // knockout resolution
+  const memo={};
+  function teamOfSide(side){
+    if(side.type==='pos'){
+      const cg=GT[side.grp];
+      if(cg.complete) return {team:cg.byRank[side.rank]};
+      return {team:null,label:(side.rank===1?'מנצחת בית ':'סגנית בית ')+side.grp};
+    }
+    if(side.type==='third'){
+      if(assignment && assignment[side.m]){const g=assignment[side.m]; return {team:GT[g].byRank[3]};}
+      return {team:null,label:'שלישית · '+side.cluster.join('/')};
+    }
+    const r=resultOf(side.m);
+    if(r.decided) return {team: side.type==='win'?r.winner:r.loser};
+    return {team:null,label:(side.type==='win'?'מנצחת משחק ':'מפסידה משחק ')+side.m};
+  }
+  function resultOf(m){
+    if(memo[m]!==undefined) return memo[m];
+    memo[m]={decided:false};
+    const def=KOMAP[m];
+    const A=teamOfSide(def.a).team, B=teamOfSide(def.b).team;
+    const sc=state.k[m]||{};
+    let res={decided:false,A,B};
+    if(A&&B&&sc.h!==''&&sc.h!=null&&sc.a!==''&&sc.a!=null){
+      const h=parseInt(sc.h,10), a=parseInt(sc.a,10);
+      if(!isNaN(h)&&!isNaN(a)){
+        if(h>a) res={decided:true,winner:A,loser:B,A,B};
+        else if(a>h) res={decided:true,winner:B,loser:A,A,B};
+        else{
+          const ph=parseInt(sc.ph,10), pa=parseInt(sc.pa,10);
+          if(!isNaN(ph)&&!isNaN(pa)&&ph!==pa) res={decided:true,winner:ph>pa?A:B,loser:ph>pa?B:A,A,B,pens:true};
+          else res={decided:false,A,B,draw:true};
+        }
+      }
+    }
+    memo[m]=res; return res;
+  }
+
+  KO.forEach(x=>{
+    const ra=teamOfSide(x.a), rb=teamOfSide(x.b);
+    setLabel('kteam_'+x.m+'_a',ra);
+    setLabel('kteam_'+x.m+'_b',rb);
+    const res=resultOf(x.m);
+    // winner highlight
+    const rowA=document.getElementById('korow_'+x.m+'_a'), rowB=document.getElementById('korow_'+x.m+'_b');
+    rowA.classList.remove('kowin'); rowB.classList.remove('kowin');
+    if(res.decided){ (res.winner===res.A?rowA:rowB).classList.add('kowin'); }
+    // penalties visibility
+    const sc=state.k[x.m]||{};
+    const bothFilled = ra.team&&rb.team && sc.h!==''&&sc.h!=null&&sc.a!==''&&sc.a!=null && !isNaN(parseInt(sc.h))&&!isNaN(parseInt(sc.a));
+    const draw = bothFilled && parseInt(sc.h)===parseInt(sc.a);
+    document.getElementById('kpens_'+x.m).style.display = draw?'flex':'none';
+  });
+
+  // champion + podium
+  renderChamp(resultOf(104), resultOf(103));
+
+  // auto summary readonly fields
+  const fin=resultOf(104), tp=resultOf(103);
+  setSum('_champ', fin.decided?fin.winner:null);
+  setSum('_runner', fin.decided?fin.loser:null);
+  setSum('_third', tp.decided?tp.winner:null);
+}
+
+function setLabel(id,r){
+  const el=document.getElementById(id); if(!el) return;
+  if(r.team){ el.innerHTML=`<span class="fl">${r.team.flag}</span>${r.team.name}`; el.classList.remove('ph'); }
+  else { el.textContent=r.label||'—'; el.classList.add('ph'); }
+}
+function setSum(key,team){
+  const el=document.getElementById('sum_'+key); if(!el) return;
+  el.value = team ? (team.flag+' '+team.name) : '';
+}
+function renderStandings(g,cg,qualSet,allComplete){
+  const host=document.getElementById('st_'+g);
+  const anyData=cg.table.some(t=>t.P>0);
+  if(!anyData){ host.innerHTML='<div class="empty-note">הזן תוצאות כדי לראות את הטבלה.</div>'; return; }
+  let body='';
+  cg.table.forEach((t,i)=>{
+    let badge='';
+    if(cg.complete){
+      if(i===0||i===1) badge='<span class="badgew bw-adv">עולה</span>';
+      else if(i===2){ badge = allComplete ? (qualSet.has(g)?'<span class="badgew bw-adv">שלישית עולה</span>':'<span class="badgew bw-third">שלישית</span>') : '<span class="badgew bw-third">שלישית</span>'; }
+    }
+    body+=`<tr class="${i<3?'pos'+(i+1):''}">
+      <td class="tl"><span class="rk">${i+1}</span> ${t.flag} ${t.name}${badge}</td>
+      <td>${t.P}</td><td>${t.W}</td><td>${t.D}</td><td>${t.L}</td>
+      <td>${t.GF}:${t.GA}</td><td>${t.GD>0?'+':''}${t.GD}</td><td class="pts">${t.Pts}</td></tr>`;
+  });
+  host.innerHTML=`<div class="tbl-wrap"><table>
+    <thead><tr><th class="tl">קבוצה</th><th>מש׳</th><th>נצ׳</th><th>תי׳</th><th>הפ׳</th><th>שערים</th><th>הפרש</th><th>נק׳</th></tr></thead>
+    <tbody>${body}</tbody></table></div>`;
+}
+function renderThirds(ranked,qualSet,allComplete){
+  const host=document.getElementById('thirds-inner');
+  if(ranked.length===0){ host.innerHTML='<div class="empty-note">השלם משחקים בבתים כדי לדרג את השלישיות.</div>'; return; }
+  let note = allComplete
+    ? '<div class="third-note">✓ כל הבתים הושלמו — 8 השלישיות המודגשות עלו לשלב 1/16, והן שובצו לעץ לפי אשכולות FIFA.</div>'
+    : `<div class="third-note">מוצגות ${ranked.length}/12 שלישיות. השלם את <b>כל</b> הבתים כדי לקבוע סופית את 8 העולות ולשבץ אותן לעץ.</div>`;
+  let body='';
+  ranked.forEach((t,i)=>{
+    const inTop8 = allComplete ? qualSet.has(t.g) : (i<8);
+    body+=`<tr class="${inTop8?'pos1':''}">
+      <td class="tl"><span class="rk">${i+1}</span> ${t.flag} ${t.name} <span style="color:var(--muted);font-size:.8rem">(בית ${t.g})</span>
+        ${allComplete?(qualSet.has(t.g)?'<span class="badgew bw-adv">עולה</span>':'<span class="badgew bw-third" style="background:rgba(215,97,92,.16);color:#e89b97">מחוץ</span>'):''}</td>
+      <td>${t.Pts}</td><td>${t.GD>0?'+':''}${t.GD}</td><td>${t.GF}</td></tr>`;
+  });
+  host.innerHTML=note+`<div class="tbl-wrap"><table style="min-width:360px">
+    <thead><tr><th class="tl">שלישית</th><th>נק׳</th><th>הפרש</th><th>שערים</th></tr></thead>
+    <tbody>${body}</tbody></table></div>`;
+}
+function renderChamp(fin,tp){
+  const host=document.getElementById('champ-inner');
+  if(!fin.decided){
+    host.innerHTML=`<div class="champ empty"><div class="lbl">האלופה</div><div class="name">השלם את הגמר (משחק 104) כדי להכתיר אלופה</div></div>`;
+    return;
+  }
+  const c=fin.winner, ru=fin.loser;
+  let podium=`<div class="podium"><div class="p">🥈 סגנית: <b>${ru.flag} ${ru.name}</b></div>`;
+  if(tp.decided){ podium+=`<div class="p">🥉 שלישית: <b>${tp.winner.flag} ${tp.winner.name}</b></div><div class="p">4️⃣ רביעית: <b>${tp.loser.flag} ${tp.loser.name}</b></div>`; }
+  podium+='</div>';
+  host.innerHTML=`<div class="champ"><div class="trophy">🏆</div><div class="lbl">אלופת העולם 2026</div>
+    <div class="name">${c.flag} ${c.name}</div>${podium}</div>`;
+}
+
+/* ===================== INPUT + SAVE ===================== */
+function onInput(e){
+  const el=e.target, kind=el.dataset.kind;
+  if(kind==='g'){
+    const key=el.dataset.key; state.g[key]=state.g[key]||{};
+    state.g[key][el.dataset.fld]=clean(el.value);
+  } else if(kind==='k'){
+    const m=el.dataset.m; state.k[m]=state.k[m]||{};
+    state.k[m][el.dataset.fld]=clean(el.value);
+  } else if(kind==='s'){
+    state.s[el.dataset.key]=el.value;
+  }
+  scheduleSave();
+  recompute();
+}
+function clean(v){ if(v==='') return ''; v=(''+v).replace(/[^0-9]/g,''); return v; }
+
+let saveTimer=null;
+function scheduleSave(){ setSaver('שומר…','work'); clearTimeout(saveTimer); saveTimer=setTimeout(doSave,400); }
+async function doSave(){
+  try{
+    if(typeof window.storage==='undefined'){ setSaver('⚠ שמירה לא זמינה כאן','err'); return; }
+    await window.storage.set(STORE_KEY, JSON.stringify(state), false);
+    setSaver('✓ נשמר','ok');
+  }catch(err){ setSaver('⚠ שמירה נכשלה','err'); }
+}
+async function loadState(){
+  try{
+    if(typeof window.storage==='undefined') return;
+    const r=await window.storage.get(STORE_KEY);
+    if(r&&r.value){ const o=JSON.parse(r.value); state.g=o.g||{}; state.k=o.k||{}; state.s=o.s||{}; }
+  }catch(err){ /* no saved data yet */ }
+}
+function applyStateToInputs(){
+  GLETTERS.forEach(g=>RR.forEach((pr,i)=>{
+    const sc=state.g[g+'_'+i]||{};
+    setVal(`[data-kind="g"][data-key="${g}_${i}"][data-fld="h"]`, sc.h);
+    setVal(`[data-kind="g"][data-key="${g}_${i}"][data-fld="a"]`, sc.a);
+  }));
+  KO.forEach(x=>{
+    const sc=state.k[x.m]||{};
+    ['h','a','ph','pa'].forEach(f=> setVal(`[data-kind="k"][data-m="${x.m}"][data-fld="${f}"]`, sc[f]));
+  });
+  SUMKEYS.forEach(k=>{ const el=document.getElementById('sum_'+k[0]); if(el) el.value=state.s[k[0]]||''; });
+}
+function setVal(sel,v){ const el=document.querySelector(sel); if(el&&v!=null) el.value=v; }
+function setSaver(txt,cls){ const s=document.getElementById('saver'); s.textContent=txt; s.className=cls||''; }
+
+async function resetAll(){
+  if(!confirm('לנקות את כל ההימורים? פעולה זו אינה הפיכה.')) return;
+  state={g:{},k:{},s:{}};
+  document.querySelectorAll('input.sc, input.txt').forEach(i=>{ if(!i.readOnly) i.value=''; });
+  try{ if(typeof window.storage!=='undefined') await window.storage.delete(STORE_KEY,false); }catch(e){}
+  setSaver('✓ נוקה','ok'); recompute();
+}
+function scrollToId(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth'}); }
+
+/* ===================== INIT ===================== */
+(async function init(){
+  buildDOM();
+  await loadState();
+  applyStateToInputs();
+  recompute();
+  setSaver(typeof window.storage==='undefined'?'⚠ שמירה לא זמינה כאן':'מוכן · שמירה אוטומטית','ok');
+})();
+</script>
+</body>
+</html>
